@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>ハイ&ローゲーム</title>
+  <style>
+    body { font-family: Arial; text-align: center; margin: 50px; }
+    h1 { color: #333; }
+    #card { font-size: 2.5em; margin: 20px; }
+    button { margin: 10px; padding: 10px 20px; font-size: 1.2em; }
+    #result { margin-top: 20px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>🎲 ハイ&ローゲーム（1～10）</h1>
+  <div>現在のカード</div>
+  <div id="card">？</div>
+  <br>
+  <br>
+  <div>次の数字は？</div>
+  <button onclick="guess('high')">HIGH</button>
+  <button onclick="guess('low')">LOW</button>
+  <div id="result"></div>
+  <div id="score"></div>
+
+  <script>
+    const API = "/api/game";
+
+    async function startGame() {
+      const res = await fetch(`${API}/start`);
+      const data = await res.json();
+      updateUI(data);
+    }
+
+    async function guess(choice) {
+      const res = await fetch(`${API}/guess?choice=${choice}`, { method: "POST" });
+      const data = await res.json();
+      updateUI(data);
+    }
+
+    function updateUI(data) {
+      document.getElementById("card").textContent = data.card;
+      document.getElementById("result").textContent = data.message;
+      document.getElementById("score").textContent = `スコア: ${data.score}`;
+    }
+
+    // ページ読み込み時に開始
+    startGame();
+  </script>
+</body>
+</html>
